@@ -1,0 +1,141 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 980 313' width='980' height='313' role='img'>
+<title>KDA multi-token verify against three alternatives</title>
+<rect width='980' height='313' fill='#ffffff'/>
+<text x='40.0' y='38.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='700' fill='#24312b' text-anchor='start' dy='0.35em'>KDA multi-token verify against three alternatives</text>
+<text x='40.0' y='68.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' fill='#617069' text-anchor='start' dy='0.35em'>Vera Rubin NVL4 · 1 + 5 tokens per request · comparator kernel time / verify round kernel time</text>
+<g transform='translate(8.0,52)'>
+<rect x='332.0' y='40' width='10.5' height='12' fill='#c57469'/>
+<rect x='342.0' y='40' width='10.5' height='12' fill='#c97d73'/>
+<rect x='352.0' y='40' width='10.5' height='12' fill='#cd877d'/>
+<rect x='362.0' y='40' width='10.5' height='12' fill='#d19088'/>
+<rect x='372.0' y='40' width='10.5' height='12' fill='#d59a92'/>
+<rect x='382.0' y='40' width='10.5' height='12' fill='#d9a49c'/>
+<rect x='392.0' y='40' width='10.5' height='12' fill='#ddada7'/>
+<rect x='402.0' y='40' width='10.5' height='12' fill='#e1b7b1'/>
+<rect x='412.0' y='40' width='10.5' height='12' fill='#e5c1bc'/>
+<rect x='422.0' y='40' width='10.5' height='12' fill='#e9cac6'/>
+<rect x='432.0' y='40' width='10.5' height='12' fill='#edd4d0'/>
+<rect x='442.0' y='40' width='10.5' height='12' fill='#f1dddb'/>
+<rect x='452.0' y='40' width='10.5' height='12' fill='#f5e7e5'/>
+<rect x='462.0' y='40' width='10.5' height='12' fill='#f9f1ef'/>
+<rect x='472.0' y='40' width='10.5' height='12' fill='#fdfafa'/>
+<rect x='482.0' y='40' width='10.5' height='12' fill='#f9fbfa'/>
+<rect x='492.0' y='40' width='10.5' height='12' fill='#edf3ef'/>
+<rect x='502.0' y='40' width='10.5' height='12' fill='#e2ece4'/>
+<rect x='512.0' y='40' width='10.5' height='12' fill='#d6e4d9'/>
+<rect x='522.0' y='40' width='10.5' height='12' fill='#cadcce'/>
+<rect x='532.0' y='40' width='10.5' height='12' fill='#bed4c3'/>
+<rect x='542.0' y='40' width='10.5' height='12' fill='#b2cdb8'/>
+<rect x='552.0' y='40' width='10.5' height='12' fill='#a7c5ad'/>
+<rect x='562.0' y='40' width='10.5' height='12' fill='#9bbda2'/>
+<rect x='572.0' y='40' width='10.5' height='12' fill='#8fb597'/>
+<rect x='582.0' y='40' width='10.5' height='12' fill='#83ae8d'/>
+<rect x='592.0' y='40' width='10.5' height='12' fill='#77a682'/>
+<rect x='602.0' y='40' width='10.5' height='12' fill='#6c9e77'/>
+<rect x='612.0' y='40' width='10.5' height='12' fill='#60976c'/>
+<rect x='622.0' y='40' width='10.5' height='12' fill='#548f61'/>
+<text x='324.0' y='46.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='end' dy='0.35em'>comparator faster</text>
+<text x='640.0' y='46.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='start' dy='0.35em'>verify round faster</text>
+<text x='482.0' y='61.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11.5' fill='#617069' text-anchor='middle' dy='0.35em'>1x</text>
+<text x='166.0' y='86.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>Six batch-invariant decode steps</text>
+<text x='137.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>1</text>
+<text x='187.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>8</text>
+<text x='237.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>64</text>
+<text x='287.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>256</text>
+<text x='104.0' y='130.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>96 heads</text>
+<rect x='112.0' y='118' width='48' height='23' fill='#89b292'/>
+<text x='136.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.88x</text>
+<rect x='162.0' y='118' width='48' height='23' fill='#fefcfc'/>
+<text x='186.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.98x</text>
+<rect x='212.0' y='118' width='48' height='23' fill='#f0f2ef'/>
+<text x='236.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<rect x='262.0' y='118' width='48' height='23' fill='#f0f2ef'/>
+<text x='286.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<text x='104.0' y='155.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>64 heads</text>
+<rect x='112.0' y='143' width='48' height='23' fill='#8bb394'/>
+<text x='136.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.86x</text>
+<rect x='162.0' y='143' width='48' height='23' fill='#f2f7f3'/>
+<text x='186.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.07x</text>
+<rect x='212.0' y='143' width='48' height='23' fill='#e8f0ea'/>
+<text x='236.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.13x</text>
+<rect x='262.0' y='143' width='48' height='23' fill='#f0f2ef'/>
+<text x='286.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<text x='104.0' y='180.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>16 heads</text>
+<rect x='112.0' y='168' width='48' height='23' fill='#86b08f'/>
+<text x='136.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.91x</text>
+<rect x='162.0' y='168' width='48' height='23' fill='#dfeae1'/>
+<text x='186.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.19x</text>
+<rect x='212.0' y='168' width='48' height='23' fill='#c6d9ca'/>
+<text x='236.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.36x</text>
+<rect x='262.0' y='168' width='48' height='23' fill='#dfeae1'/>
+<text x='286.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.19x</text>
+<text x='212.0' y='203.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>requests</text>
+<text x='482.0' y='86.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>Regular speculative decode, FP32 state</text>
+<text x='453.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>1</text>
+<text x='503.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>8</text>
+<text x='553.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>64</text>
+<text x='603.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>256</text>
+<text x='420.0' y='130.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>96 heads</text>
+<rect x='428.0' y='118' width='48' height='23' fill='#dde9e0'/>
+<text x='452.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.20x</text>
+<rect x='478.0' y='118' width='48' height='23' fill='#91b79a'/>
+<text x='502.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.80x</text>
+<rect x='528.0' y='118' width='48' height='23' fill='#f0f2ef'/>
+<text x='552.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<rect x='578.0' y='118' width='48' height='23' fill='#f0f2ef'/>
+<text x='602.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<text x='420.0' y='155.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>64 heads</text>
+<rect x='428.0' y='143' width='48' height='23' fill='#ffffff'/>
+<text x='452.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.00x</text>
+<rect x='478.0' y='143' width='48' height='23' fill='#a3c2aa'/>
+<text x='502.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.64x</text>
+<rect x='528.0' y='143' width='48' height='23' fill='#6b9e76'/>
+<text x='552.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>2.21x</text>
+<rect x='578.0' y='143' width='48' height='23' fill='#f0f2ef'/>
+<text x='602.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<text x='420.0' y='180.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>16 heads</text>
+<rect x='428.0' y='168' width='48' height='23' fill='#f8efee'/>
+<text x='452.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.90x</text>
+<rect x='478.0' y='168' width='48' height='23' fill='#f2dfdc'/>
+<text x='502.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.81x</text>
+<rect x='528.0' y='168' width='48' height='23' fill='#a0c1a8'/>
+<text x='552.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.66x</text>
+<rect x='578.0' y='168' width='48' height='23' fill='#70a17b'/>
+<text x='602.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>2.15x</text>
+<text x='528.0' y='203.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>requests</text>
+<text x='798.0' y='86.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13.5' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>Regular speculative decode, BF16 state</text>
+<text x='769.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>1</text>
+<text x='819.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>8</text>
+<text x='869.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>64</text>
+<text x='919.0' y='106.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>256</text>
+<text x='736.0' y='130.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>96 heads</text>
+<rect x='744.0' y='118' width='48' height='23' fill='#efd9d6'/>
+<text x='768.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.78x</text>
+<rect x='794.0' y='118' width='48' height='23' fill='#fdfafa'/>
+<text x='818.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.97x</text>
+<rect x='844.0' y='118' width='48' height='23' fill='#f0f2ef'/>
+<text x='868.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<rect x='894.0' y='118' width='48' height='23' fill='#f0f2ef'/>
+<text x='918.0' y='129.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<text x='736.0' y='155.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>64 heads</text>
+<rect x='744.0' y='143' width='48' height='23' fill='#eed5d2'/>
+<text x='768.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.76x</text>
+<rect x='794.0' y='143' width='48' height='23' fill='#f8edec'/>
+<text x='818.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.89x</text>
+<rect x='844.0' y='143' width='48' height='23' fill='#dfeae1'/>
+<text x='868.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.19x</text>
+<rect x='894.0' y='143' width='48' height='23' fill='#f0f2ef'/>
+<text x='918.0' y='154.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#85928c' text-anchor='middle' dy='0.35em'>–</text>
+<text x='736.0' y='180.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='end' dy='0.35em'>16 heads</text>
+<rect x='744.0' y='168' width='48' height='23' fill='#efd7d4'/>
+<text x='768.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.77x</text>
+<rect x='794.0' y='168' width='48' height='23' fill='#d9a49d'/>
+<text x='818.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.55x</text>
+<rect x='844.0' y='168' width='48' height='23' fill='#f6eae8'/>
+<text x='868.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>0.87x</text>
+<rect x='894.0' y='168' width='48' height='23' fill='#e2ece4'/>
+<text x='918.0' y='179.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#24312b' text-anchor='middle' dy='0.35em'>1.17x</text>
+<text x='844.0' y='203.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>requests</text>
+<text x='482.0' y='247.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>Above 1x the batch-invariant verify round is faster. Cells with a dash were not measured. CUPTI kernel time, cold L2.</text>
+</g>
+</svg>

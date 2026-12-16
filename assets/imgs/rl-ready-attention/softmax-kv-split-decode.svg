@@ -1,0 +1,81 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 980 612' width='980' height='612' role='img'>
+<title>Decode without and with the KV split</title>
+<rect width='980' height='612' fill='#ffffff'/>
+<text x='940.0' y='30.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#24312b' text-anchor='end' dy='0.35em'>Independent workloads: 1</text>
+<text x='40.0' y='30.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#24312b' text-anchor='start' dy='0.35em'>Without the KV split</text>
+<rect x='246.0' y='138.0' width='160.0' height='72.0' rx='4' fill='#f0f2ee' stroke='#a3aba0' stroke-width='1.4'/>
+<rect x='710.0' y='50.0' width='72.0' height='160.0' rx='4' fill='#f0f2ee' stroke='#a3aba0' stroke-width='1.4'/>
+<rect x='150.0' y='223.0' width='72.0' height='24.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5'/>
+<rect x='246.0' y='223.0' width='160.0' height='24.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5'/>
+<rect x='526.0' y='223.0' width='160.0' height='24.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5'/>
+<rect x='710.0' y='223.0' width='72.0' height='24.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5'/>
+<text x='138.0' y='235.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#2563eb' text-anchor='end' dy='0.35em'>CTA 0</text>
+<line x1='256.0' y1='235.0' x2='387.0' y2='235.0' stroke='#2563eb' stroke-width='1.3' stroke-linecap='round' stroke-dasharray='5 4'/>
+<polygon points='396.0,235.0 387.0,239.0 387.0,231.0' fill='#2563eb'/>
+<text x='326.0' y='174.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>Kᵀ</text>
+<text x='746.0' y='130.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>V</text>
+<text x='186.0' y='265.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>Q</text>
+<text x='326.0' y='265.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>S</text>
+<text x='606.0' y='265.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>P</text>
+<text x='746.0' y='265.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>O</text>
+<line x1='418.0' y1='235.0' x2='505.0' y2='235.0' stroke='#899682' stroke-width='1.6' stroke-linecap='round'/>
+<polygon points='514.0,235.0 505.0,239.0 505.0,231.0' fill='#899682'/>
+<text x='466.0' y='221.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>softmax</text>
+<polyline points='248.0,130.0 248.0,124.0 404.0,124.0 404.0,130.0' fill='none' stroke='#617069' stroke-width='1.2' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='326.0' y='110.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>KV length</text>
+<polyline points='790.0,52.0 796.0,52.0 796.0,208.0 790.0,208.0' fill='none' stroke='#617069' stroke-width='1.2' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='804.0' y='130.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='start' dy='0.35em'>KV length</text>
+<line x1='40.0' y1='281.0' x2='940.0' y2='281.0' stroke='#c9d0c5' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='5 4'/>
+<text x='940.0' y='311.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#24312b' text-anchor='end' dy='0.35em'>Independent workloads: 4</text>
+<text x='40.0' y='311.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#24312b' text-anchor='start' dy='0.35em'>With the KV split</text>
+<rect x='246.0' y='419.0' width='40.0' height='72.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5'/>
+<rect x='246.0' y='504.0' width='40.0' height='24.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5'/>
+<rect x='526.0' y='504.0' width='40.0' height='24.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5'/>
+<rect x='710.0' y='331.0' width='72.0' height='40.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5'/>
+<text x='266.0' y='407.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11.5' fill='#2563eb' text-anchor='middle' dy='0.35em'>CTA 0</text>
+<line x1='253.0' y1='516.0' x2='270.0' y2='516.0' stroke='#2563eb' stroke-width='1.3' stroke-linecap='round' stroke-dasharray='4 3'/>
+<polygon points='279.0,516.0 270.0,520.0 270.0,512.0' fill='#2563eb'/>
+<rect x='286.0' y='419.0' width='40.0' height='72.0' rx='3' fill='#e4eedc' stroke='#365c20' stroke-width='1.5'/>
+<rect x='286.0' y='504.0' width='40.0' height='24.0' rx='3' fill='#e4eedc' stroke='#365c20' stroke-width='1.5'/>
+<rect x='566.0' y='504.0' width='40.0' height='24.0' rx='3' fill='#e4eedc' stroke='#365c20' stroke-width='1.5'/>
+<rect x='710.0' y='371.0' width='72.0' height='40.0' rx='3' fill='#e4eedc' stroke='#365c20' stroke-width='1.5'/>
+<text x='306.0' y='407.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11.5' fill='#365c20' text-anchor='middle' dy='0.35em'>CTA 1</text>
+<line x1='293.0' y1='516.0' x2='310.0' y2='516.0' stroke='#365c20' stroke-width='1.3' stroke-linecap='round' stroke-dasharray='4 3'/>
+<polygon points='319.0,516.0 310.0,520.0 310.0,512.0' fill='#365c20'/>
+<rect x='326.0' y='419.0' width='40.0' height='72.0' rx='3' fill='#f8ecd6' stroke='#a56300' stroke-width='1.5'/>
+<rect x='326.0' y='504.0' width='40.0' height='24.0' rx='3' fill='#f8ecd6' stroke='#a56300' stroke-width='1.5'/>
+<rect x='606.0' y='504.0' width='40.0' height='24.0' rx='3' fill='#f8ecd6' stroke='#a56300' stroke-width='1.5'/>
+<rect x='710.0' y='411.0' width='72.0' height='40.0' rx='3' fill='#f8ecd6' stroke='#a56300' stroke-width='1.5'/>
+<text x='346.0' y='407.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11.5' fill='#a56300' text-anchor='middle' dy='0.35em'>CTA 2</text>
+<line x1='333.0' y1='516.0' x2='350.0' y2='516.0' stroke='#a56300' stroke-width='1.3' stroke-linecap='round' stroke-dasharray='4 3'/>
+<polygon points='359.0,516.0 350.0,520.0 350.0,512.0' fill='#a56300'/>
+<rect x='366.0' y='419.0' width='40.0' height='72.0' rx='3' fill='#efe7fb' stroke='#7446b8' stroke-width='1.5'/>
+<rect x='366.0' y='504.0' width='40.0' height='24.0' rx='3' fill='#efe7fb' stroke='#7446b8' stroke-width='1.5'/>
+<rect x='646.0' y='504.0' width='40.0' height='24.0' rx='3' fill='#efe7fb' stroke='#7446b8' stroke-width='1.5'/>
+<rect x='710.0' y='451.0' width='72.0' height='40.0' rx='3' fill='#efe7fb' stroke='#7446b8' stroke-width='1.5'/>
+<text x='386.0' y='407.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='11.5' fill='#7446b8' text-anchor='middle' dy='0.35em'>CTA 3</text>
+<line x1='373.0' y1='516.0' x2='390.0' y2='516.0' stroke='#7446b8' stroke-width='1.3' stroke-linecap='round' stroke-dasharray='4 3'/>
+<polygon points='399.0,516.0 390.0,520.0 390.0,512.0' fill='#7446b8'/>
+<rect x='150.0' y='504.0' width='72.0' height='24.0' rx='3' fill='#f0f2ee' stroke='#a3aba0' stroke-width='1.4'/>
+<rect x='731.0' y='525.0' width='72.0' height='24.0' rx='3' fill='#efe7fb' stroke='#7446b8' stroke-width='1.5' stroke-dasharray='5 4'/>
+<rect x='724.0' y='518.0' width='72.0' height='24.0' rx='3' fill='#f8ecd6' stroke='#a56300' stroke-width='1.5' stroke-dasharray='5 4'/>
+<rect x='717.0' y='511.0' width='72.0' height='24.0' rx='3' fill='#e4eedc' stroke='#365c20' stroke-width='1.5' stroke-dasharray='5 4'/>
+<rect x='710.0' y='504.0' width='72.0' height='24.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.5' stroke-dasharray='5 4'/>
+<text x='326.0' y='455.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>Kᵀ</text>
+<text x='746.0' y='411.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>V</text>
+<text x='186.0' y='546.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>Q</text>
+<text x='326.0' y='546.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>S</text>
+<text x='606.0' y='546.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>P</text>
+<text x='756.0' y='567.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='17' font-weight='700' fill='#24312b' text-anchor='middle' dy='0.35em'>O</text>
+<text x='756.0' y='589.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>partial outputs</text>
+<polyline points='813.0,506.0 819.0,506.0 819.0,547.0 813.0,547.0' fill='none' stroke='#b3261e' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='829.0' y='517.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' font-weight='700' fill='#b3261e' text-anchor='start' dy='0.35em'>Cross-CTA merge:</text>
+<text x='829.0' y='535.5' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#b3261e' text-anchor='start' dy='0.35em'>an added reduction</text>
+<line x1='418.0' y1='516.0' x2='505.0' y2='516.0' stroke='#899682' stroke-width='1.6' stroke-linecap='round'/>
+<polygon points='514.0,516.0 505.0,520.0 505.0,512.0' fill='#899682'/>
+<text x='466.0' y='502.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>softmax</text>
+<polyline points='248.0,393.0 248.0,387.0 404.0,387.0 404.0,393.0' fill='none' stroke='#617069' stroke-width='1.2' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='326.0' y='373.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='middle' dy='0.35em'>KV length</text>
+<polyline points='790.0,333.0 796.0,333.0 796.0,489.0 790.0,489.0' fill='none' stroke='#617069' stroke-width='1.2' stroke-linejoin='round' stroke-linecap='round'/>
+<text x='804.0' y='411.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='start' dy='0.35em'>KV length</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 980 482' width='980' height='482' role='img'>
+<title>Approaches we tried</title>
+<rect width='980' height='482' fill='#ffffff'/>
+<text x='40.0' y='38.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='700' fill='#24312b' text-anchor='start' dy='0.35em'>Approaches we tried</text>
+<text x='40.0' y='68.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' fill='#617069' text-anchor='start' dy='0.35em'>What each one costs in the decode step and in prefill.</text>
+<text x='40.0' y='104.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='700' fill='#617069' text-anchor='start' dy='0.35em'>Approach</text>
+<text x='440.0' y='104.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='700' fill='#617069' text-anchor='middle' dy='0.35em'>Decode step</text>
+<text x='660.0' y='104.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='700' fill='#617069' text-anchor='middle' dy='0.35em'>Prefill</text>
+<text x='860.0' y='104.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='700' fill='#617069' text-anchor='middle' dy='0.35em'>Outcome</text>
+<text x='40.0' y='139.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='start' dy='0.35em'>1. Replay the open chunk</text>
+<rect x='340.0' y='125.0' width='200.0' height='28.0' rx='5' fill='#fceeee' stroke='#b43232' stroke-width='1.2'/>
+<text x='440.0' y='139.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#b43232' text-anchor='middle' dy='0.35em'>recomputes every cached row</text>
+<rect x='550.0' y='125.0' width='220.0' height='28.0' rx='5' fill='#edf5e8' stroke='#cbdac0' stroke-width='1.2'/>
+<text x='660.0' y='139.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#365c20' text-anchor='middle' dy='0.35em'>the class kernel</text>
+<rect x='780.0' y='125.0' width='160.0' height='28.0' rx='5' fill='#ffffff' stroke='#c9d0c5' stroke-width='1.2'/>
+<text x='860.0' y='139.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>the test oracle</text>
+<text x='40.0' y='181.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='start' dy='0.35em'>2. Single-row tensor-memory pipeline</text>
+<rect x='340.0' y='167.0' width='200.0' height='28.0' rx='5' fill='#fceeee' stroke='#b43232' stroke-width='1.2'/>
+<text x='440.0' y='181.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#b43232' text-anchor='middle' dy='0.35em'>fixed latency per stage</text>
+<rect x='550.0' y='167.0' width='220.0' height='28.0' rx='5' fill='#edf5e8' stroke='#cbdac0' stroke-width='1.2'/>
+<text x='660.0' y='181.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#365c20' text-anchor='middle' dy='0.35em'>the class kernel</text>
+<rect x='780.0' y='167.0' width='160.0' height='28.0' rx='5' fill='#ffffff' stroke='#c9d0c5' stroke-width='1.2'/>
+<text x='860.0' y='181.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>not shipped</text>
+<text x='40.0' y='223.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='start' dy='0.35em'>3. Decode recurrence as the class</text>
+<rect x='340.0' y='209.0' width='200.0' height='28.0' rx='5' fill='#edf5e8' stroke='#cbdac0' stroke-width='1.2'/>
+<text x='440.0' y='223.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#365c20' text-anchor='middle' dy='0.35em'>no added cost</text>
+<rect x='550.0' y='209.0' width='220.0' height='28.0' rx='5' fill='#fceeee' stroke='#b43232' stroke-width='1.2'/>
+<text x='660.0' y='223.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#b43232' text-anchor='middle' dy='0.35em'>no tensor cores</text>
+<rect x='780.0' y='209.0' width='160.0' height='28.0' rx='5' fill='#ffffff' stroke='#c9d0c5' stroke-width='1.2'/>
+<text x='860.0' y='223.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>not shipped</text>
+<text x='40.0' y='265.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='start' dy='0.35em'>4. Exact context parallelism</text>
+<rect x='340.0' y='251.0' width='200.0' height='28.0' rx='5' fill='#fceeee' stroke='#b43232' stroke-width='1.2'/>
+<text x='440.0' y='265.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#b43232' text-anchor='middle' dy='0.35em'>cannot reproduce its bits</text>
+<rect x='550.0' y='251.0' width='220.0' height='28.0' rx='5' fill='#fff0d7' stroke='#a56300' stroke-width='1.2'/>
+<text x='660.0' y='265.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#a56300' text-anchor='middle' dy='0.35em'>summary costs what it saves</text>
+<rect x='780.0' y='251.0' width='160.0' height='28.0' rx='5' fill='#ffffff' stroke='#c9d0c5' stroke-width='1.2'/>
+<text x='860.0' y='265.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>not shipped</text>
+<rect x='30.0' y='288.0' width='920.0' height='38.0' rx='6' fill='#ffffff' stroke='#2563eb' stroke-width='1.3'/>
+<text x='40.0' y='307.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' font-weight='700' fill='#24312b' text-anchor='start' dy='0.35em'>5. Rows from registers</text>
+<rect x='340.0' y='293.0' width='200.0' height='28.0' rx='5' fill='#fff0d7' stroke='#a56300' stroke-width='1.2'/>
+<text x='440.0' y='307.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#a56300' text-anchor='middle' dy='0.35em'>bound by bytes read</text>
+<rect x='550.0' y='293.0' width='220.0' height='28.0' rx='5' fill='#edf5e8' stroke='#cbdac0' stroke-width='1.2'/>
+<text x='660.0' y='307.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#365c20' text-anchor='middle' dy='0.35em'>the class kernel</text>
+<rect x='780.0' y='293.0' width='160.0' height='28.0' rx='5' fill='#edf5e8' stroke='#cbdac0' stroke-width='1.2'/>
+<text x='860.0' y='307.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' font-weight='700' fill='#365c20' text-anchor='middle' dy='0.35em'>shipped</text>
+<text x='40.0' y='349.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='start' dy='0.35em'>6. New arithmetic for both phases</text>
+<rect x='340.0' y='335.0' width='200.0' height='28.0' rx='5' fill='#edf5e8' stroke='#cbdac0' stroke-width='1.2'/>
+<text x='440.0' y='349.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#365c20' text-anchor='middle' dy='0.35em'>close to a regular step</text>
+<rect x='550.0' y='335.0' width='220.0' height='28.0' rx='5' fill='#fceeee' stroke='#b43232' stroke-width='1.2'/>
+<text x='660.0' y='349.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#b43232' text-anchor='middle' dy='0.35em'>well below the chunkwise kernel</text>
+<rect x='780.0' y='335.0' width='160.0' height='28.0' rx='5' fill='#ffffff' stroke='#c9d0c5' stroke-width='1.2'/>
+<text x='860.0' y='349.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='middle' dy='0.35em'>experiments</text>
+<text x='40.0' y='386.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='start' dy='0.35em'>Green: no cost added by the approach. Amber: a bounded cost. Red: the cost that ruled the approach out.</text>
+<rect x='40.0' y='408.0' width='900.0' height='46.0' rx='6' fill='#edf5e8' stroke='#cbdac0' stroke-width='1.3'/>
+<text x='490.0' y='431.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13.5' fill='#365c20' text-anchor='middle' dy='0.35em'>Every alternative pays in at least one phase. Rows from registers keeps the prefill kernel and bounds the decode cost.</text>
+</svg>

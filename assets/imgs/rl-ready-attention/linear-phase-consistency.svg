@@ -1,0 +1,61 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 980 440' width='980' height='440' role='img'>
+<title>Phase consistency</title>
+<rect width='980' height='440' fill='#ffffff'/>
+<text x='40.0' y='38.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='700' fill='#24312b' text-anchor='start' dy='0.35em'>Phase consistency</text>
+<text x='40.0' y='68.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='14' fill='#617069' text-anchor='start' dy='0.35em'>One sequence of 12 tokens, served by four different call schedules.</text>
+<text x='280.0' y='108.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12.5' fill='#617069' text-anchor='end' dy='0.35em'>tokens</text>
+<rect x='300.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='323.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>0</text>
+<rect x='351.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='374.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>1</text>
+<rect x='402.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='425.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>2</text>
+<rect x='453.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='476.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>3</text>
+<rect x='504.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='527.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>4</text>
+<rect x='555.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='578.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>5</text>
+<rect x='606.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='629.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>6</text>
+<rect x='657.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='680.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>7</text>
+<rect x='708.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='731.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>8</text>
+<rect x='759.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='782.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>9</text>
+<rect x='810.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='833.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>10</text>
+<rect x='861.0' y='96.0' width='46.0' height='24.0' rx='5' fill='#f0f2ee' stroke='#c9d0c5' stroke-width='1.3'/>
+<text x='884.0' y='108.0' font-family='DejaVu Sans Mono, Menlo, Consolas, monospace' font-size='11' fill='#24312b' text-anchor='middle' dy='0.35em'>11</text>
+<text x='280.0' y='157.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='end' dy='0.35em'>one prefill call</text>
+<rect x='300.0' y='140.0' width='607.0' height='34.0' rx='5' fill='#e5edfc' stroke='#2563eb' stroke-width='1.3'/>
+<text x='603.5' y='157.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#2563eb' text-anchor='middle' dy='0.35em'>12 tokens</text>
+<text x='280.0' y='205.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='end' dy='0.35em'>prefill cut by the scheduler</text>
+<rect x='300.0' y='188.0' width='250.0' height='34.0' rx='5' fill='#e5edfc' stroke='#2563eb' stroke-width='1.3'/>
+<text x='425.0' y='205.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#2563eb' text-anchor='middle' dy='0.35em'>5 tokens</text>
+<rect x='555.0' y='188.0' width='352.0' height='34.0' rx='5' fill='#e5edfc' stroke='#2563eb' stroke-width='1.3'/>
+<text x='731.0' y='205.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#2563eb' text-anchor='middle' dy='0.35em'>7 tokens</text>
+<text x='280.0' y='253.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='end' dy='0.35em'>prefill, then decode steps</text>
+<rect x='300.0' y='236.0' width='403.0' height='34.0' rx='5' fill='#e5edfc' stroke='#2563eb' stroke-width='1.3'/>
+<text x='501.5' y='253.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#2563eb' text-anchor='middle' dy='0.35em'>8 tokens</text>
+<rect x='708.0' y='236.0' width='46.0' height='34.0' rx='5' fill='#fff0d7' stroke='#a56300' stroke-width='1.3'/>
+<rect x='759.0' y='236.0' width='46.0' height='34.0' rx='5' fill='#fff0d7' stroke='#a56300' stroke-width='1.3'/>
+<rect x='810.0' y='236.0' width='46.0' height='34.0' rx='5' fill='#fff0d7' stroke='#a56300' stroke-width='1.3'/>
+<rect x='861.0' y='236.0' width='46.0' height='34.0' rx='5' fill='#fff0d7' stroke='#a56300' stroke-width='1.3'/>
+<text x='280.0' y='301.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13' fill='#24312b' text-anchor='end' dy='0.35em'>prefill, then multi-token steps</text>
+<rect x='300.0' y='284.0' width='301.0' height='34.0' rx='5' fill='#e5edfc' stroke='#2563eb' stroke-width='1.3'/>
+<text x='450.5' y='301.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#2563eb' text-anchor='middle' dy='0.35em'>6 tokens</text>
+<rect x='606.0' y='284.0' width='148.0' height='34.0' rx='5' fill='#eee5f9' stroke='#8656c6' stroke-width='1.3'/>
+<text x='680.0' y='301.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#8656c6' text-anchor='middle' dy='0.35em'>3 tokens</text>
+<rect x='759.0' y='284.0' width='148.0' height='34.0' rx='5' fill='#eee5f9' stroke='#8656c6' stroke-width='1.3'/>
+<text x='833.0' y='301.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#8656c6' text-anchor='middle' dy='0.35em'>3 tokens</text>
+<rect x='300.0' y='340.0' width='20.0' height='14.0' rx='3' fill='#e5edfc' stroke='#2563eb' stroke-width='1.3'/>
+<text x='328.0' y='347.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='start' dy='0.35em'>prefill call</text>
+<rect x='438.4' y='340.0' width='20.0' height='14.0' rx='3' fill='#fff0d7' stroke='#a56300' stroke-width='1.3'/>
+<text x='466.4' y='347.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='start' dy='0.35em'>single-token decode step</text>
+<rect x='663.2' y='340.0' width='20.0' height='14.0' rx='3' fill='#eee5f9' stroke='#8656c6' stroke-width='1.3'/>
+<text x='691.2' y='347.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='12' fill='#617069' text-anchor='start' dy='0.35em'>multi-token step</text>
+<rect x='40.0' y='376.0' width='900.0' height='46.0' rx='6' fill='#edf5e8' stroke='#cbdac0' stroke-width='1.3'/>
+<text x='490.0' y='399.0' font-family='DejaVu Sans, Helvetica, Arial, sans-serif' font-size='13.5' fill='#365c20' text-anchor='middle' dy='0.35em'>prefill == chunked prefill == decode == multi-token decode: the same bits for every token</text>
+</svg>
