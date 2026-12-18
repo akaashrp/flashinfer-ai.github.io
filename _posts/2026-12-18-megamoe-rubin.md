@@ -11,24 +11,28 @@ excerpt: "## What this post covers"
 
 ## What this post covers
 
-The [MegaMoE post](/2026/09/22/mega-moe.html) introduced FlashInfer's fused expert-parallel MoE layer and reported results on Blackwell (SM100 and SM103). Its architecture table listed SM107 as pending. This post covers Rubin (SM107):
+The [MegaMoE post](/2026/09/22/mega-moe.html) introduced FlashInfer's fused expert-parallel MoE layer and reported results on Blackwell (SM100 and SM103). This post covers the same layer on Rubin (SM107):
 
-- what the kernel does with a token between the layer's input and its output, which the earlier post summarized in one sentence;
-- three additions since that post: a shared expert computed inside the kernel, route mapping for expert-parallel load balancing (EPLB) in input staging, and new tuning calls and default settings;
-- layer and serving results on Rubin against DeepGEMM and the split path.
+- what the kernel does with a token between the layer's input and its output
+- what was added since then, in the order of a forward pass
+- layer and serving results on Rubin, compared with [DeepGEMM](https://github.com/deepseek-ai/DeepGEMM) and the split path
 
-The kernels are CuTe DSL sources under `flashinfer/moe_ep/kernels/cutedsl_megamoe/`, and the Rubin kernels are in `sources/kernel_src/rubin/inference/mega/`.
+The additions are one launch for input staging, route mapping for [expert-parallel load balancing](https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment/#expert-parallel-load-balancer-eplb) (EPLB) inside it, and a shared expert computed in the kernel. The return of results has two new options for large prefill batches. Before the first forward, a layer can now hold two workspaces that share scratch memory, and it gets its settings from new tuning calls and defaults.
+
+The kernels are [CuTe DSL](https://docs.nvidia.com/cutlass/latest/media/docs/pythonDSL/overview.html) sources under `flashinfer/moe_ep/kernels/cutedsl_megamoe/`, and the Rubin kernels are in `sources/kernel_src/rubin/inference/mega/`.
 
 ## How the kernel works
 
 MegaMoE has two kernel variants on both Blackwell and Rubin. Standard handles any batch up to 65,536 tokens per rank. GenPhase is specialized for small batches of at most 1,024 tokens per rank. The layer option `kernel_variant` selects `"inference"` (Standard), `"genphase"` or `"auto"`. This section follows the Standard variant first and then lists what GenPhase changes.
 
+Weights and activations are in block-scaled formats. MXFP8 and MXFP4 carry one scale factor per 32 values and are defined in the [OCP Microscaling Formats specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf). [NVFP4](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/) carries one per 16 values.
+
 ### Launches of one forward
 
 A forward of the Standard variant is four launches per rank:
 
-1. **Input staging.** One FlashInfer launch quantizes the BF16 input rows to the kernel's activation format and writes the rows, their scale factors, the top-k expert ids and the routing weights into the rank's buffers. Inputs that are already quantized skip the quantization.
-2. **Router.** A small kernel sorts the rank's (token, top-k slot) routes by expert, exchanges per-expert row counts with the other ranks, and sends one 8-byte record per route to the rank that owns the expert.
+1. **Input staging.** One FlashInfer launch quantizes the BF16 input rows to the kernel's activation format. It writes the rows, their scale factors, the top-k expert ids and the routing weights into the rank's buffers. Inputs that are already quantized skip the quantization.
+2. **Router.** A small kernel sorts the rank's (token, top-k slot) routes by expert and exchanges per-expert row counts with the other ranks. It sends one 8-byte record per route to the rank that owns the expert.
 3. **Fused kernel.** The transfer of activation rows between ranks, FC1, the activation function, FC2 and the return of results all run in this launch. It is launched as a dependent of the router, so it starts while the router is still running.
 4. **Top-k reduction.** A kernel on the source rank sums the top-k result rows of each token into the output row. An option moves this sum into the fused kernel, and the fourth launch is then not built.
 
@@ -39,17 +43,19 @@ Take a token `t` on rank A whose top-k slot `j` selects an expert `e` that rank 
 1. Staging on A writes the quantized row of `t`, its scale row, the expert id and the routing weight.
 2. The router on A counts its routes per expert and publishes the counts to every rank. Each rank sums the counts it receives. This gives the number of rows each expert will process and where each source rank's rows sit inside the expert's block.
 3. The router on A stores a 64-bit route record at that position in B's metadata buffer, and the routing weight next to it. The record holds the token index, the top-k slot and the source rank. Only the record and the weight cross ranks in this step.
-4. In the fused kernel on B, the transfer warps poll the record, compute the address of the row on A, load the row and its scale row from A, and store them in B's activation pool for expert `e`. The rank that owns the expert pulls the data. For every row stored, the transfer warps increment a readiness counter of the token tile the row belongs to.
+4. In the fused kernel on B, the transfer warps poll the record and compute the address of the row on A. They load the row and its scale row from A and store them in B's activation pool for expert `e`. So the rank that owns the expert pulls the data. For every row stored, the transfer warps increment a readiness counter of the token tile the row belongs to.
 5. FC1. When the counter of a token tile reaches the tile's row count, the tile is loaded and multiplied with a tile of `e`'s FC1 weights. The epilogue applies the activation function, multiplies by the routing weight, quantizes the result with block scale factors and stores it in a pool on B. It then increments a second counter for that token tile.
 6. FC2. Once the second counter shows that all FC1 output of the token tile is stored, the FC1 output is loaded and multiplied with `e`'s FC2 weights.
 7. Return. The epilogue writes the FC2 result row to A, into slot `j` of token `t` in a per-slot result buffer. The address comes from the route record.
-8. On A, the reduction kernel sums the top-k slots of `t` into the output row. The routing weights were applied after FC1, so this is a plain sum.
+8. On A, the reduction kernel sums the top-k slots of `t` into the output row. The routing weights were applied after FC1, so the sum has no weights.
 
-The buffers that other ranks write to (per-expert counts, route records, routing weights and the per-slot result buffer) are in symmetric memory. The activation pool, the FC1 output pool and the counters are local to a rank. The record layout allows 256 ranks, 256 top-k slots and 65,536 tokens per rank.
+The buffers that other ranks write to (per-expert counts, route records, routing weights and the per-slot result buffer) are in [NVSHMEM](https://docs.nvidia.com/nvshmem/) symmetric memory. The activation pool, the FC1 output pool and the counters are local to a rank. The record layout allows 256 ranks, 256 top-k slots and 65,536 tokens per rank.
 
 ### Inside one CTA
 
-A CTA is a CUDA thread block. Every CTA of the fused kernel has 12 warps with fixed roles:
+A CTA is one block of a CUDA launch. By default every CTA of the fused kernel has 12 warps with fixed roles.
+
+**Role of each warp in a CTA of the fused kernel.** Standard variant, 12 warps per CTA.
 
 | Warps | Role |
 | --- | --- |
@@ -62,16 +68,16 @@ A CTA is a CUDA thread block. Every CTA of the fused kernel has 12 warps with fi
 
 The same CTAs do communication and compute. No CTA is reserved for either, so the transfer of later rows overlaps with the GEMMs of earlier ones.
 
-The MMA takes the expert weights as its A operand and the activation rows as its B operand. A work tile is therefore described by M weight rows (output features), N tokens and K hidden-dimension elements. A tile moves through a CTA as follows:
+The MMA takes the expert weights as its A operand and the activation rows as its B operand. A work tile is described by M weight rows (output features), N tokens and K hidden-dimension elements. A tile moves through a CTA as follows:
 
-1. The scheduler warp picks the next work tile (FC1 or FC2, expert, token tile, feature tile) and publishes it to warps 0 to 6 through a small queue in shared memory.
+1. The scheduler warp picks the next work tile (FC1 or FC2, expert, token tile, feature tile). It publishes the tile to warps 0 to 6 through a small queue in shared memory.
 2. Warp 5 loads the weight tile. Warp 6 waits until the tile's input is ready (the counters of steps 4 and 5 above) and loads the activation tile and its scale factors. Both feed one multi-stage pipeline in shared memory.
 3. Warp 4 issues the block-scaled multiplies and accumulates in FP32.
-4. Warps 0 to 3 read the accumulator in subtiles of 64 tokens. For FC1 they apply the activation function (SwiGLU reads the gate and up halves of the weight tile, which are interleaved for this purpose), apply the routing weight, quantize and store to the FC1 output pool. For FC2 they convert to BF16 and write the result to the source rank.
+4. Warps 0 to 3 read the accumulator in subtiles of 64 tokens. For FC1 they apply the activation function and the routing weight, quantize, and store to the FC1 output pool. SwiGLU reads the `gate` and `up` halves of the weight tile, which are interleaved for this purpose. For FC2 they convert to BF16 and write the result to the source rank.
 
 ### How CTAs choose work
 
-CTAs are launched in clusters. The CTAs of one cluster take different feature tiles of the same token tile, so they share one activation tile. The cluster shape is a tuned setting: `(4, 1)` with a `(2, 1)` fallback for the streaming multiprocessors that a 4-wide cluster leaves over is the Rubin default.
+CTAs are launched in clusters. The CTAs of one cluster take different feature tiles of the same token tile, so they share one activation tile. The cluster size is a tuned setting. The Rubin default is `(4, 1)`, with a `(2, 1)` fallback for the streaming multiprocessors that a 4-wide cluster leaves over.
 
 A cluster obtains a work id in one of two ways. With `grid_stride` its first id is its index in the grid and it advances by the number of clusters. With `atomic_counter` the leader CTA of the cluster increments a global counter and passes the id to its peers. The schedule policy maps ids to tiles:
 
@@ -79,7 +85,7 @@ A cluster obtains a work id in one of two ways. With `grid_stride` its first id 
 - `phase_interleave`: separate id streams for FC1 and FC2. A cluster claims a number of FC1 tiles first and then alternates between FC2 and FC1, so that FC2 work is usually ready when it is claimed.
 - `decode`: GenPhase only, described below.
 
-The scheduler never waits for another tile to finish. The only wait between tiles is the one in step 6 of the token path: the activation load of an FC2 tile waits for the FC1 counter of its token tile. The FC2 weight load does not wait.
+The scheduler never waits for another tile to finish. The only wait between tiles is the one in step 6 of the token path. There the activation load of an FC2 tile waits for the FC1 counter of its token tile, while the FC2 weight load proceeds.
 
 ### Return path and reduction
 
@@ -91,10 +97,12 @@ The reduction kernel accumulates in FP32 over the top-k slots and treats a slot 
 
 GenPhase targets decode-sized batches, where an expert often holds a few tens of tokens while a token tile is 128 or 256 wide.
 
+**How a forward differs between Standard and GenPhase.** Each row is one step of the forward or one limit.
+
 | Step | Standard | GenPhase |
 | --- | --- | --- |
 | Launches | Router, fused kernel, reduction | Communication kernel, FC1/FC2 kernel, reduction |
-| Who moves activation rows | The owner rank pulls them inside the fused kernel | The source rank pushes them: the communication kernel writes each row into the peer's receive buffer |
+| Who moves activation rows | The owner rank pulls them inside the fused kernel | The source rank pushes them. The communication kernel writes each row into the peer's receive buffer |
 | Round trips between ranks before FC1 | Count exchange, record push, row pull | One |
 | Warps 8 to 11 | Transfer | Gather the rows of a tile from the receive buffer by row index |
 | FC1 input | Per-expert pool filled by the transfer warps | The receive buffer, addressed through an index. No copy into a pool |
@@ -104,24 +112,87 @@ GenPhase targets decode-sized batches, where an expert often holds a few tens of
 | Return | Three modes | Epilogue stores to the source rank |
 | Limit | 65,536 tokens per rank | 1,024 tokens per rank |
 
-The `decode` schedule orders the ids so that FC2 of a token block is claimed a fixed number of blocks behind FC1. With an FC1 lead `L`, the order is the FC1 tiles of the first `L + 1` token blocks, then pairs of (FC2 of block `s`, FC1 of block `s + L + 1`), then the remaining FC2 tiles.
+The `decode` schedule orders the ids so that FC2 of a token block is claimed a fixed distance behind FC1. With an FC1 lead `L`, the order starts with the FC1 tiles of token block 0 to `L`. Pairs follow, each one FC2 of block `s` and FC1 of block `s + L + 1`, and the remaining FC2 tiles come last.
 
 ### Rubin and Blackwell
 
-The two architectures share the scheduler classes, the work-id modes, the FC1 to FC2 hand-off, the communication code, the tile rules, the fused input staging and the EPLB route staging. GenPhase exists on both, and the Rubin and Blackwell GenPhase kernels are close to each other. The differences that matter to a user are:
+The two architectures share the scheduler classes, the work-id modes, the FC1 to FC2 hand-off, the communication code, the tile rules, the fused input staging and the EPLB route staging. GenPhase exists on both, and both variants can compute a shared expert on either architecture since [#10994](https://github.com/flashinfer-ai/flashinfer/pull/10994) added it to the Blackwell Standard kernel. The differences that matter to a user are:
 
 - **Formats.** Rubin has one backend that Blackwell lacks: MXFP4 for both weights and activations. Its other three are NVFP4, MXFP8, and MXFP8 activations with MXFP4 weights.
-- **Shared expert.** On Rubin both variants can compute a shared expert, including GenPhase under the `decode` schedule. On Blackwell only GenPhase can.
 - **Default settings.** The Rubin Standard default is a 4-wide cluster with a 2-wide fallback, `phase_interleave`, `atomic_counter` and bulk result stores. The Blackwell Standard default is a 2-wide cluster with `grouped` scheduling.
-- **Tuned settings.** The Rubin search covers 12 settings for both variants. Blackwell covers 11 for Standard and 3 for GenPhase.
+- **Tuned settings.** Rubin has one list of 17 tunable settings for both variants. Blackwell has 11 for Standard and 3 for GenPhase.
 
-## Shared-expert fusion
+## Additions since the MegaMoE post
 
-Some models add a shared expert to each MoE block: a dense MLP that every token passes through, whose output is added to the routed experts' output. An engine can run it as a separate MLP after the MoE layer, or on a second CUDA stream next to it. FlashInfer can also compute it inside the fused kernel.
+This section covers the additions since the MegaMoE post, in the order a forward pass meets them. Input staging became one launch, EPLB route mapping runs inside that launch, and the fused kernel computes a shared expert. The return of results gained two options for large prefill batches. Two more are set up before the first forward. A layer can hold two workspaces that share scratch memory, and each workspace takes its settings from new defaults or from the tuner.
 
-The shared expert is configured with `Sm107SharedExpertConfig(intermediate_size, kind)`. Its weights are MXFP8, and the intermediate size is a multiple of 128. Inside the kernel:
+### Fused input staging
 
-- The input rows are the rank's own tokens, staged into rank-local buffers. No dispatch is involved.
+Before the router runs, staging puts four things into a rank's buffers. They are the activation rows in the kernel's format, their scale factors, the top-k expert ids and the routing weights. With PyTorch operations this takes several launches per forward, one for each copy, conversion and mask.
+
+FlashInfer does it in one launch in three cases:
+
+- **BF16 input.** The launch quantizes the rows and writes the rows, the scale factors and the routes.
+- **Input that is already quantized** ([#10154](https://github.com/flashinfer-ai/flashinfer/pull/10154)). The launch copies the packed rows and scale factors, pads the scale factors, masks unused routing rows and writes the routes. It runs on Rubin and Blackwell.
+- **The shared expert's input** ([#9916](https://github.com/flashinfer-ai/flashinfer/pull/9916)). The launch quantizes the rank's BF16 rows to MXFP8 and writes the rows, both scale layouts and the padding rows.
+
+A layout that the launch does not support uses the PyTorch path, and `FLASHINFER_MEGA_FUSED_STAGE=0` selects that path for every input.
+
+**Staging time and forward time before and after #10154, for input that is already quantized.** Rubin, MXFP8 activations and MXFP4 weights, hidden size 5,120, top-6. Staging is timed on one GPU and the forward on four. EPLB mapping with load recording is on in both.
+
+| Rows per rank | Staging before (µs) | Staging after (µs) | Forward before (µs) | Forward after (µs) |
+| ---: | ---: | ---: | ---: | ---: |
+| 6 | 6.00 | 2.63 | 114.64 | 110.98 |
+| 192 | 6.84 | 2.95 | 256.77 | 252.12 |
+
+Staging takes less than half the time, and the forward is 3.7 µs and 4.7 µs shorter at the two sizes.
+
+For the shared expert's input the difference is larger. At 32 tokens per rank, a forward on four Rubin GPUs went from 227.7 µs to 188.1 µs.
+
+### EPLB route mapping
+
+With EPLB, the engine tracks the load of each expert and places replicas of hot experts in spare slots. A token that selects such an expert is routed to one of its replicas. FlashInfer takes the engine's placement as an `EplbRouting` argument to `forward`. It holds a map from logical expert to its physical replicas, the replica count per expert, and a buffer in which the load is recorded.
+
+The mapping runs in the staging launch described above, as the routes are written ([#10024](https://github.com/flashinfer-ai/flashinfer/pull/10024)). For each route it picks a replica from a hash of the token's row index, modulo the replica count. When recording is on it also adds one to the logical expert's load.
+
+The kernel itself sees physical expert ids only, so EPLB adds no launch and no code path in the kernel. On Rubin, EPLB requires the fused staging launch and fixed settings (`knobs="auto"` is rejected).
+
+**Staging time with a separate mapper and with the mapping inside the staging launch.** Rubin, 192 rows, hidden size 5,120 and top-6. 384 logical experts in 416 slots, load recording on. The separate mapper is vLLM's, run before FlashInfer staging.
+
+| Input | Separate mapper (µs) | Mapping in staging (µs) |
+| --- | ---: | ---: |
+| BF16 | 4.98 | 2.75 |
+| Already quantized MXFP8 | 8.70 | 6.72 |
+
+Mapping inside staging takes about 2 µs less per forward than a separate mapper, for both kinds of input.
+
+The placement itself also changes the layer time. In the comparison below, the static layer has 384 experts, 96 per rank. The EPLB layer has 32 spare slots in addition, filled by vLLM's default placement policy.
+
+**Change in layer time when EPLB routes tokens to replicas, compared with a static placement of the same layer.** Four Rubin GPUs. The placement is fixed while the layer is timed.
+
+| Expert load | Tokens per rank | Imbalance | Change in layer time |
+| --- | ---: | ---: | ---: |
+| One captured decode step, placement computed from that same batch | 96 | 1.22 | +8.8% |
+| Expert frequencies of a decode step | 512 | 1.18 | +2.4% |
+| Expert frequencies of a decode step | 2,048 | 1.19 | -0.9% |
+| Expert frequencies of a decode step | 8,192 | 1.19 | -12.6% |
+| Zipf popularity with exponent 0.8, most popular experts on one rank | 512 | 2.62 | -8.9% |
+
+Imbalance describes the static layer. It is the number of (token, expert) pairs the busiest rank computes, divided by the mean over ranks. The output is bitwise equal in both layers.
+
+At decode sizes EPLB adds time, 8.8% at 96 tokens per rank and 2.4% at 512. The 96-token row uses a placement computed from the same batch that is timed. At 8,192 tokens per rank EPLB takes 12.6% less time, and with the stronger skew of the Zipf row it takes 8.9% less at 512.
+
+The added time appears only with replicas. The same placement without replicas was within 1.2% of the static layer at 96 and 512 tokens per rank. With replicas, a hot expert's tokens are split over two or three slots. At 96 tokens per rank, the number of experts that receive tokens on a rank rises from between 73 and 79 to 84 or 85. Each of those experts holds few tokens. We infer the cause from these counts and did not profile the kernel per phase.
+
+The table leaves out the time an engine spends moving expert weights after a placement change. Serving throughput with EPLB on is in the [serving table](#serving-in-vllm), in two [GSM8K](https://arxiv.org/abs/2110.14168) rows. FlashInfer is 3.8% and 0.8% ahead of DeepGEMM there, with EPLB on for both backends. Its throughput is 2.7% lower at 64 requests in flight and 0.1% lower at 128 than in the rows with EPLB off. The on and off rows come from separate server launches, and throughput varies by up to 14% between rounds of a GSM8K launch.
+
+### Shared expert in the kernel
+
+Some models add a shared expert to each MoE block. It is a dense MLP that every token passes through, and its output is added to the routed experts' output. An engine can run it as a separate MLP after the MoE layer on the same stream, or on a side stream next to the layer. FlashInfer can also compute it inside the fused kernel.
+
+The shared expert is configured with `Sm107SharedExpertConfig(intermediate_size, kind)`. Its weights are MXFP8, and the intermediate size is a multiple of 128. Blackwell has the same fusion with `Sm100SharedExpertConfig`. Inside the kernel:
+
+- The input rows are the rank's own tokens, staged into rank-local buffers by the launch described above. No dispatch is involved.
 - The shared FC1 and FC2 are two more kinds of work tile, claimed by the same CTAs through the same scheduler.
 - Shared FC1 does not depend on routing. The scheduler starts on it before the per-expert counts have arrived, which is time the routed work would spend waiting.
 - Shared FC2 tiles run early when there are few of them and after the routed work otherwise.
@@ -129,7 +200,7 @@ The shared expert is configured with `Sm107SharedExpertConfig(intermediate_size,
 
 Fusion requires a hidden size that is a multiple of 128 and the separate reduction launch.
 
-The table shows how much layer time the shared expert adds on four Rubin GPUs, for the three ways of running it. The layer is DeepSeek-V4.1-Flash's, with MXFP8 activations and MXFP4 expert weights.
+**Layer time the shared expert adds, for three ways of running it.** Added time in µs on four Rubin GPUs. DeepSeek-V4.1-Flash layer, MXFP8 activations and MXFP4 expert weights.
 
 | Tokens per rank | Side stream (µs) | Fused (µs) | Same stream (µs) |
 | ---: | ---: | ---: | ---: |
@@ -139,51 +210,63 @@ The table shows how much layer time the shared expert adds on four Rubin GPUs, f
 | 2,048 | 42.5 | 29.0 | 70.5 |
 | 8,192 | 158.0 | 85.5 | 232.0 |
 
-Running the shared expert as a separate MLP on the same stream adds the most at every size. A side stream adds the least up to 512 tokens per rank. From 2,048 tokens fusion adds the least, and at 8,192 it adds about half of what the side stream adds. An engine cannot always use the side stream: vLLM turns it off when EPLB is on, and SGLang uses it only under CUDA graphs.
+Running the shared expert as a separate MLP on the same stream adds the most at every size. A side stream adds the least up to 512 tokens per rank. From 2,048 tokens fusion adds the least, and at 8,192 it adds about half of what the side stream adds.
 
-Staging the shared expert's input is one launch as well ([#9916](https://github.com/flashinfer-ai/flashinfer/pull/9916)). At 32 tokens per rank that took a forward on four Rubin GPUs from 227.7 µs to 188.1 µs.
+An engine cannot always use the side stream. vLLM turns it off when EPLB is on, and SGLang uses it only under CUDA graphs.
 
 Fusion for Standard and GenPhase came with [#9426](https://github.com/flashinfer-ai/flashinfer/pull/9426), the `decode` schedule with [#10326](https://github.com/flashinfer-ai/flashinfer/pull/10326), and [#10764](https://github.com/flashinfer-ai/flashinfer/pull/10764) limits the shared work to the tokens that are in the forward.
 
-## EPLB
+### Two options for large prefill batches
 
-With EPLB, the engine tracks the load of each expert, places replicas of hot experts in spare slots, and routes each token to one replica. FlashInfer takes the engine's placement as an `EplbRouting` argument to `forward`: a map from logical expert to its physical replicas, the replica count per expert, and a buffer in which the load is recorded.
+[#10761](https://github.com/flashinfer-ai/flashinfer/pull/10761) speeds up two optional return paths of the Rubin Standard kernel at prefill sizes. Both are off by default.
 
-The mapping runs in the input staging launch, the same one that writes the routes. For each route it picks a replica from a hash of the token's row index modulo the replica count, and it adds one to the logical expert's load when recording is on. The kernel itself sees physical expert ids only, so EPLB adds no launch and no code path in the kernel. On Rubin, EPLB requires the fused staging launch and fixed settings (`knobs="auto"` is rejected).
+- `fc2_scale_tma` applies to an NVFP4 result payload that is returned from a local buffer. It stores the payload's scale factors with bulk copies too.
+- `combine_dedup` applies to a BF16 payload. The rank that owns the experts sums a token's results before it returns them.
 
-The table compares a layer with EPLB against the same layer with a static placement, on four Rubin GPUs. The static layer has 384 experts, 96 per rank. The EPLB layer has 32 spare slots in addition, filled by vLLM's default placement policy. Imbalance is the token count of the busiest rank divided by the mean over ranks. The output is bitwise equal in both.
+**Time of a forward before and after #10761, with each option.** Four Rubin GPUs, 16,384 rows per rank, CUDA graph replay. Outputs matched in both comparisons.
 
-| Workload | Tokens per rank | Imbalance | Change in layer time |
-| --- | ---: | ---: | ---: |
-| Captured decode step | 96 | 1.22 | +8.8% |
-| Decode expert frequencies | 512 | 1.18 | +2.4% |
-| Decode expert frequencies | 2,048 | 1.19 | -0.9% |
-| Decode expert frequencies | 8,192 | 1.19 | -12.6% |
-| Zipf popularity, exponent 0.8 | 512 | 2.62 | -8.9% |
+| Result payload | Option | Before (µs) | After (µs) |
+| --- | --- | ---: | ---: |
+| NVFP4 | `fc2_scale_tma` | 1,820 | 1,729 |
+| BF16 | `combine_dedup` | 805 | 719 |
 
-With the expert frequencies of a real decode step, EPLB is slower at decode sizes and 12.6% faster at 8,192 tokens per rank. The slowdown comes from the replicas: a hot expert's tokens are split over two or three slots, so each rank has more active experts that hold only a few tokens. The same placement without replicas ran at the same time as the static one. Under stronger skew EPLB is faster at 512 tokens as well.
+The forward is 5.0% shorter with the NVFP4 payload and 10.7% shorter with `combine_dedup`.
 
-Three things limit what this table shows. The Zipf row puts the most popular experts on one rank, which is a stress case. For the captured decode step the placement is computed from the measured batch itself, the best case for EPLB. The weights are synthetic, so moving weights when the placement changes costs nothing here.
+### Two workspaces with shared scratch
 
-Route staging with EPLB came with [#10024](https://github.com/flashinfer-ai/flashinfer/pull/10024).
+A workspace holds a layer's buffers for one capacity and belongs to one kernel variant with its settings. GenPhase handles at most 1,024 tokens per rank. So an engine that wants GenPhase for decode and Standard for prefill keeps two workspaces on one layer. Both use the layer's packed weights.
 
-## Tuning
+vLLM does this with an optional second workspace for small batches ([#71994](https://github.com/vllm-project/vllm/pull/71994)). It selects the workspace from the largest row count across the ranks, and a CUDA graph keeps the workspace it was captured with. In one matched run of DeepSeek-V4.1-Flash on four Rubin GPUs with [speculative decoding](https://docs.vllm.ai/en/latest/features/speculative_decoding/), a 256-row GenPhase workspace raised GSM8K throughput by 13.9%. That run used an earlier vLLM base than the serving table, and the second workspace took about 48 MiB per rank.
 
-The [autotuner v2 post](/2026/09/22/autotuner-v2.html) describes the tuner. This section covers what changed for MegaMoE since then.
+Without sharing, each workspace holds its own temporary buffer for the kernel. `create_workspace_group()` ([#10262](https://github.com/flashinfer-ai/flashinfer/pull/10262)) allocates that buffer once per rank, at the size the largest workspace needs. Each workspace still has its own communication buffers, output and counters. The group needs fixed settings for every workspace, and its forwards have to run in order on one CUDA stream.
 
-### Defaults
+**Memory saved by sharing scratch between the workspaces of each layer.** Two Rubin GPUs in both engines. Savings are per GPU.
 
-A layer built with `knobs=None` used to get one fixed set of launch settings. Since [#10441](https://github.com/flashinfer-ai/flashinfer/pull/10441) (MXFP8 activations with MXFP4 weights) and [#10974](https://github.com/flashinfer-ai/flashinfer/pull/10974) (the other block-scaled formats), a multi-rank Standard layer on Rubin with SwiGLU gets settings chosen from its capacity:
+| Engine | Model | Saved per GPU | KV cache added per rank |
+| --- | --- | ---: | --- |
+| vLLM | DeepSeek-V4.1-Flash, workspaces of 512 and 8,192 rows | 47.1 MiB | 397 blocks |
+| SGLang | Qwen3-30B-A3B in NVFP4 | 11.0 MiB | None |
+| SGLang | Qwen3-30B-A3B in NVFP4 with speculative decoding | 102.2 MiB | 1,280 tokens |
+
+In vLLM, throughput with shared scratch differed from separate scratch by 0.2% to 1.8% over two pairs of launches. Two launches of the same configuration differ by up to 1.4% ([#73706](https://github.com/vllm-project/vllm/pull/73706)). SGLang's one pair of runs measured 2,148 output tokens per second with separate scratch and 2,063 with shared scratch ([#57347](https://github.com/sgl-project/sglang/pull/57347)).
+
+### Tuning
+
+The [autotuner v2 post](/2026/09/22/autotuner-v2.html) describes the tuner. This subsection covers what changed for MegaMoE since then.
+
+**Defaults.** A layer built with `knobs=None` used to get one fixed set of launch settings. Since [#10441](https://github.com/flashinfer-ai/flashinfer/pull/10441) (MXFP8 activations with MXFP4 weights) and [#10974](https://github.com/flashinfer-ai/flashinfer/pull/10974) (the other block-scaled formats), a multi-rank Standard layer on Rubin with SwiGLU gets settings chosen from its capacity.
+
+**Default settings of a multi-rank Standard layer on Rubin, earlier and now.** Applies to layers with SwiGLU that are built with `knobs=None`.
 
 | Setting | Earlier fixed value | Default now |
 | --- | --- | --- |
-| Cluster shape | `(2, 1)` | `(4, 1)` with `(2, 1)` fallback |
+| Cluster size | `(2, 1)` | `(4, 1)` with `(2, 1)` fallback |
 | Schedule | `grouped` | `phase_interleave` |
 | Work ids | `grid_stride` | `atomic_counter` |
 | FC2 result store | Vector stores | Bulk copy per row |
 | Token tile width | 128 | 128 below 1,024 tokens per rank, 256 from there (from 2,048 for MXFP8 with MXFP4 weights) |
 
-The table shows kernel time in µs with `knobs=None` before and after #10974, for the DeepSeek-V4-Flash layer in NVFP4 on four and eight Rubin GPUs. The last column is the best setting an offline search found for that size.
+**Kernel time with default settings before and after #10974, and with tuned settings.** Times in µs for the DeepSeek-V4-Flash layer in NVFP4 on four and eight Rubin GPUs. Tuned is the best setting an offline search found for that size.
 
 | GPUs | Tokens per rank | Before | After | Change | Tuned |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -198,11 +281,11 @@ The table shows kernel time in µs with `knobs=None` before and after #10974, fo
 | 8 | 4,096 | 634.5 | 317.2 | -50.0% | 317.1 |
 | 8 | 8,192 | 1,178.6 | 578.7 | -50.9% | 578.8 |
 
-The new defaults are within 3% of the tuned settings in every row. The other formats take 2% to 62% less time than before over the same sizes (#10974). For MXFP8 activations with MXFP4 weights, #10441 measured three captured vLLM batches on four GPUs with a fused shared expert: 175 to 132 µs, 247 to 185 µs and 89 to 74 µs.
+The new defaults are within 3% of the tuned settings in every row.
 
-### Selecting a plan before allocation
+The other formats take 2% to 62% less time than before over the same sizes (#10974). For MXFP8 activations with MXFP4 weights, #10441 measured three captured vLLM batches on four GPUs with a fused shared expert. They went from 175 to 132 µs, from 247 to 185 µs and from 89 to 74 µs.
 
-`tune_workspace()` ([#10528](https://github.com/flashinfer-ai/flashinfer/pull/10528)) selects a variant and its settings for one capacity before any workspace is allocated. It returns a configuration whose `kernel_variant` and `knobs` can be passed to `create_workspace()`. `create_workspace_group()` ([#10262](https://github.com/flashinfer-ai/flashinfer/pull/10262)) builds several workspaces that share one scratch allocation per rank, for engines that keep a small workspace for decode and a full one for prefill.
+**Selecting a plan before allocation.** `tune_workspace()` ([#10528](https://github.com/flashinfer-ai/flashinfer/pull/10528)) selects a variant and its settings for one capacity before any workspace is allocated. It returns a configuration whose `kernel_variant` and `knobs` can be passed to `create_workspace()`. They can also be passed to `create_workspace_group()` from the subsection above, which needs fixed settings for every workspace.
 
 ```python
 from flashinfer import autotune_v2
@@ -222,13 +305,11 @@ small, full = layer.create_workspace_group(profiles)
 
 With `kernel_variant="auto"`, the default of `tune_workspace()`, the tuner searches the settings of each eligible variant and keeps the variant with the lowest median time of the complete forward.
 
-### Delegated tuning
+**Delegated tuning.** A MegaMoE launch is collective. Every rank launches at the same time, and the ranks have to agree on the candidate list, its order and the winner. The autotuner's own measurement loop times one process. [#6534](https://github.com/flashinfer-ai/flashinfer/pull/6534) added `AutoTuner.choose_with_protocol(custom_op, protocol)`, which runs a caller-supplied protocol under the tuner's lock and cache. The protocol owns candidate generation and measurement and returns the chosen value. Rubin registers one protocol for the settings of a variant and one for the choice between variants. Blackwell uses the same design since [#10009](https://github.com/flashinfer-ai/flashinfer/pull/10009).
 
-A MegaMoE launch is collective: every rank launches at the same time, and the ranks have to agree on the candidate list, its order and the winner. The autotuner's own measurement loop times one process. [#6534](https://github.com/flashinfer-ai/flashinfer/pull/6534) added `AutoTuner.choose_with_protocol(custom_op, protocol)`, which runs a caller-supplied protocol under the tuner's lock and cache. The protocol owns candidate generation and measurement and returns the chosen value. Rubin registers one protocol for the settings of a variant and one for the choice between variants. Blackwell uses the same design since [#10009](https://github.com/flashinfer-ai/flashinfer/pull/10009).
+**What tuning gains.** Each of the three MoE layers of a deployment with a draft model is faster with tuned settings than with the defaults.
 
-### What tuning gains
-
-The table shows layer time in µs with default and with tuned settings, for the three MoE layers of a DeepSeek-V4.1-Flash deployment with a draft model on four Rubin GPUs.
+**Layer time with default settings and with tuned settings.** Times in µs on four Rubin GPUs, for the three MoE layers of a DeepSeek-V4.1-Flash deployment with a draft model.
 
 | Layer | Tokens per rank | Default | Tuned | Change |
 | --- | --- | ---: | ---: | ---: |
@@ -240,11 +321,11 @@ The tuner picked GenPhase for all three layers. A cold search took 90 to 97 seco
 
 ## Results
 
-### Layer time against DeepGEMM and the split path
+### Layer time compared with DeepGEMM and the split path
 
-Each row is a model layer, a GPU count and a format (activations x weights). The first three columns are MegaMoE's layer time in µs at 64, 512 and 8,192 tokens per rank, with tuned settings. The other columns give the change against DeepGEMM 2.8.1, DeepGEMM 2.9.4 and the split path at the same size. A negative value means MegaMoE is faster.
+DeepGEMM has no NVFP4 kernel, so in the NVFP4 rows it runs FP8 activations with MXFP4 weights. Two DeepGEMM versions are listed because 2.9.4 is faster at small sizes and 2.8.1 at 8,192 tokens. The split path is the one from the [MegaMoE post](/2026/09/22/mega-moe.html), with dispatch, the expert GEMMs and combine as separate kernels.
 
-DeepGEMM has no NVFP4 kernel, so in the NVFP4 rows it runs FP8 activations with MXFP4 weights. Two DeepGEMM versions are listed because 2.9.4 is faster at small sizes and 2.8.1 at 8,192 tokens. The split path is the one from the earlier post, with dispatch, the expert GEMMs and combine as separate kernels.
+**MegaMoE layer time on Rubin and its change compared with DeepGEMM and the split path.** Times in µs at 64, 512 and 8,192 tokens per rank with tuned settings. Formats are activations x weights. A negative change means MegaMoE is faster.
 
 | Model | GPUs | Format | 64 | 512 | 8,192 | vs DG 2.8.1: 64 | 512 | 8,192 | vs DG 2.9.4: 64 | 512 | 8,192 | vs split: 64 | 512 | 8,192 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -260,11 +341,11 @@ DeepGEMM has no NVFP4 kernel, so in the NVFP4 rows it runs FP8 activations with 
 | DeepSeek-V4.1-Flash with shared expert | 8 | MXFP8 x MXFP4 | 113 | 130 | 776 | -7% | -10% | -7% | -1% | -7% | -16% | -14% | -41% | -46% |
 | DeepSeek-V3 | 16 | MXFP8 x MXFP4 | 59 | 127 | 1,418 | -24% | -11% | -7% | -18% | -13% | -10% | -37% | -50% | -41% |
 
-MegaMoE is faster in 96 of the 99 comparisons, by up to 38% against DeepGEMM and up to 50% against the split path. The three exceptions are at 8,192 tokens per rank: DeepSeek-V4-Flash with MXFP8 x MXFP4 is 1% and 3% behind DeepGEMM 2.8.1, and Qwen3 with NVFP4 is 10% behind the split path.
+MegaMoE is faster in 96 of the 99 comparisons. The largest differences are 38% compared with DeepGEMM and 50% compared with the split path. The three exceptions are at 8,192 tokens per rank. DeepSeek-V4-Flash with MXFP8 x MXFP4 is 1% and 3% behind DeepGEMM 2.8.1, and Qwen3 with NVFP4 is 10% behind the split path.
 
 ### Kernel sweep with default settings
 
-The layer table uses tuned settings. The two tables below use the defaults (`knobs=None`) on eight Rubin GPUs, in the layout of the kernel tables in the earlier post. Values are kernel time in µs. The number in brackets is DeepGEMM's time divided by the column's, so a value above 1 means FlashInfer is faster.
+The layer table uses tuned settings. The two tables below use the defaults (`knobs=None`), in the layout of the kernel tables in the earlier post. Their columns are:
 
 - `dg`: DeepGEMM 2.9.4, FP8 activations with MXFP4 weights.
 - `nvfp4 bf16`: the FlashInfer NVFP4 kernel returning BF16 results.
@@ -272,7 +353,7 @@ The layer table uses tuned settings. The two tables below use the defaults (`kno
 - `+combine_nvfp4`, `+combine_mxfp8`: the same returning NVFP4 or MXFP8 results.
 - `mxfp8`: the FlashInfer kernel with MXFP8 weights and activations.
 
-DeepSeek-V4-Flash:
+**Kernel time of DeepGEMM and of each FlashInfer configuration with default settings, DeepSeek-V4-Flash layer.** Eight Rubin GPUs, times in µs. The bracket is DeepGEMM's time divided by the column's, so a value above 1 means FlashInfer is faster.
 
 | Tokens per rank | dg | nvfp4 bf16 | +ikr | +combine_nvfp4 | +combine_mxfp8 | mxfp8 |
 | ---: | ---: | --- | --- | --- | --- | --- |
@@ -284,7 +365,7 @@ DeepSeek-V4-Flash:
 | 4,096 | 352.6 | 316.5 (1.11x) | 306.6 (1.15x) | 337.1 (1.05x) | 232.6 (1.52x) | 348.2 (1.01x) |
 | 8,192 | 658.8 | 578.0 (1.14x) | 557.7 (1.18x) | 607.3 (1.08x) | 416.7 (1.58x) | 653.8 (1.01x) |
 
-DeepSeek-V4-Pro:
+**The same comparison for the DeepSeek-V4-Pro layer.** Eight Rubin GPUs, times in µs, brackets as in the table above.
 
 | Tokens per rank | dg | nvfp4 bf16 | +ikr | +combine_nvfp4 | +combine_mxfp8 | mxfp8 |
 | ---: | ---: | --- | --- | --- | --- | --- |
@@ -296,13 +377,15 @@ DeepSeek-V4-Pro:
 | 4,096 | 619.6 | 456.0 (1.36x) | 493.1 (1.26x) | 534.1 (1.16x) | 412.7 (1.50x) | 697.5 (0.89x) |
 | 8,192 | 1,335.5 | 862.3 (1.55x) | 930.0 (1.44x) | 995.6 (1.34x) | 689.0 (1.94x) | 1,292.3 (1.03x) |
 
-With default settings the NVFP4 kernel returning BF16 is level with DeepGEMM at 8 and 64 tokens per rank and 8% to 55% faster from 512. Returning quantized results costs 2% to 7% against DeepGEMM at small sizes and gains the most at large ones. The MXFP8 kernel is behind DeepGEMM below 2,048 tokens per rank for Flash and below 8,192 for Pro. At 8,192 tokens of Pro the DeepGEMM time varied by 7% between launches, so the first NVFP4 ratio there ranges from 1.49x to 1.59x.
+With default settings the NVFP4 kernel returning BF16 is level with DeepGEMM at 8 and 64 tokens per rank and 8% to 55% faster from 512. Returning quantized results is 2% to 7% slower than DeepGEMM at small sizes and gains the most at large ones. The MXFP8 kernel is behind DeepGEMM below 2,048 tokens per rank for Flash and below 8,192 for Pro. At 8,192 tokens of Pro the DeepGEMM time varied by 7% between launches, so the first NVFP4 ratio there ranges from 1.49x to 1.59x.
 
 ### Serving in vLLM
 
-Throughput in vLLM on four Rubin GPUs, with FlashInfer MegaMoE and with DeepGEMM as the MoE backend on the same checkpoint (MXFP8 activations, MXFP4 expert weights). FlashInfer is tuned at startup, shares scratch between its two workspaces and computes the shared expert in the kernel. DeepGEMM also computes the shared expert in its kernel.
+Both backends run the same checkpoint and compute the shared expert in their kernel. FlashInfer is tuned at startup and shares scratch between its two workspaces.
 
-The GSM8K rows are output tokens per second with speculative decoding from a draft model. The other rows are total tokens per second, input plus output, without speculation.
+The GSM8K rows use speculative decoding from a draft model. The other rows run without speculation and count input plus output tokens.
+
+**Serving throughput in vLLM with FlashInfer MegaMoE and with DeepGEMM as the MoE backend.** Four Rubin GPUs, checkpoint with MXFP8 activations and MXFP4 expert weights. GSM8K rows are output tokens per second and the other rows are total tokens per second.
 
 | Model | EPLB | Workload | FlashInfer (tok/s) | DeepGEMM (tok/s) | Change |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -319,7 +402,7 @@ The GSM8K rows are output tokens per second with speculative decoding from a dra
 | | | 100K in and 1K out | 185,725 | 187,518 | -1.0% |
 | | | 32K in and 32 out | 328,677 | 322,885 | +1.8% |
 
-FlashInfer is 1 to 4% ahead in 10 of the 12 rows. GSM8K with 128 in flight is 3.2% behind, in both launch orders, and the 100K row of DeepSeek-V4-Flash is 1.0% behind. Throughput varies by up to 14% between rounds of a GSM8K launch and by up to 2.4% in the other rows, so a difference of 1 or 2% in a GSM8K row is inside the spread.
+FlashInfer is 1 to 4% ahead in 10 of the 12 rows. GSM8K with 128 in flight is 3.2% behind, in both launch orders, and the 100K row of DeepSeek-V4-Flash is 1.0% behind. Throughput varies by up to 14% between rounds of a GSM8K launch and by up to 2.4% in the other rows. A difference of 1 or 2% in a GSM8K row is inside that spread.
 
 The MoE layer is one part of a serving step, which is why the layer-level differences above are larger than these.
 
@@ -329,15 +412,20 @@ All numbers are from Rubin GPUs with synthetic weights and inputs and uniform ro
 
 Layer time is one complete forward of the MoE layer, from BF16 input to BF16 output, replayed under a CUDA graph. We take the slowest rank's time in each replay and report the median over 100 replays. Kernel time covers the routed experts only, with the inputs quantized and staged beforehand, and is the median of 50 calls.
 
+**Settings and averaging behind each table.** Rows name the tables by their section.
+
 | Table | Settings | Notes |
 | --- | --- | --- |
 | Shared expert, EPLB | Tuned | Shared-expert values are differences from the routed-only layer in the same process |
 | Defaults | `knobs=None` | Slowest rank. Mean of two runs in opposite order. Before and after ran in separate jobs |
 | Tuning, layer times | As labelled | Mean of two rounds in opposite order, in one job |
-| Kernel sweep | `knobs=None` | Rank 0. Median of three launches in different orders. Outputs checked against a PyTorch reference |
+| Kernel sweep | `knobs=None` | Rank 0. Median of three launches in different orders |
+| Input staging, EPLB staging time, prefill options, workspaces | As in each pull request | Taken from the descriptions of the pull requests linked in those subsections |
 | Serving | Tuned at startup | Both backends in one job on one node, in both orders. Mean of two launches |
 
-FlashInfer is `main` from mid-December 2026. The serving stack is vLLM `main` with the four open pull requests listed below and a local adapter change that passes the shared expert to the FlashInfer kernel. DeepGEMM is version 2.9.4.
+FlashInfer is `main` from mid-December 2026. The serving stack is vLLM `main` with the four pull requests listed below and a local adapter change that passes the shared expert to the FlashInfer kernel. DeepGEMM is version 2.9.4.
+
+**Dimensions of the DeepSeek-V4 layers in the tables.** One MoE layer of each model.
 
 | Layer | Hidden size | Intermediate size | Routed experts | Top-k |
 | --- | ---: | ---: | ---: | ---: |
@@ -347,9 +435,11 @@ FlashInfer is `main` from mid-December 2026. The serving stack is vLLM `main` wi
 
 In the tuning table the target model's layer has 416 expert slots, and the draft model's layer has 128 experts with top-3 routing.
 
+**Requests and token counts of each serving workload.** Token counts are per request.
+
 | Serving workload | Requests | Input tokens | Output tokens |
 | --- | --- | ---: | ---: |
-| GSM8K | 256 questions, 64 or 128 in flight | | up to 256 |
+| GSM8K | 256 questions, 64 or 128 in flight | Varies by question | 256 |
 | Decode 1K | 1,024 | 128 | 256 |
 | Prefill 8K | 256 | 1,024 | 1 |
 | 100K in and 1K out | 32 | 100,000 | 1,024 |
@@ -359,11 +449,24 @@ The GSM8K rows use speculative decoding with five draft tokens per step, of whic
 
 ## Availability and limits
 
-The kernels, shared-expert fusion, EPLB route staging and the tuning calls are on FlashInfer `main`. Release 0.7.8 contains shared-expert fusion for Standard and GenPhase, the fused staging and `create_workspace_group()`. It does not yet contain `tune_workspace()`, the default settings of #10441 and #10974, or fusion under the `decode` schedule (#10326, #10764).
+The kernels, the fused staging, shared-expert fusion, EPLB route staging, the prefill options and the tuning calls are on FlashInfer `main`. [Release 0.7.8](https://github.com/flashinfer-ai/flashinfer/releases/tag/v0.7.8) contains shared-expert fusion for Standard and GenPhase, the fused staging and `create_workspace_group()`. It does not yet contain `tune_workspace()`, the default settings of #10441 and #10974, or fusion under the `decode` schedule (#10326, #10764). The prefill options of #10761 and the Blackwell Standard fusion of #10994 were merged after that release.
 
-The serving rows depend on engine changes that are open pull requests, and on the local adapter change named above: for vLLM a GenPhase workspace for small batches ([#71994](https://github.com/vllm-project/vllm/pull/71994)), startup tuning ([#73705](https://github.com/vllm-project/vllm/pull/73705)), shared scratch ([#73706](https://github.com/vllm-project/vllm/pull/73706)) and EPLB on SM107 ([#71844](https://github.com/vllm-project/vllm/pull/71844)). SGLang has the matching changes open: MegaMoE on Rubin ([#57345](https://github.com/sgl-project/sglang/pull/57345)), shared-expert fusion ([#59218](https://github.com/sgl-project/sglang/pull/59218)), startup tuning ([#57346](https://github.com/sgl-project/sglang/pull/57346)) and shared scratch ([#57347](https://github.com/sgl-project/sglang/pull/57347)).
+The serving rows use engine changes that are open pull requests, together with the local adapter change named above. For vLLM they are:
 
-Limits to know about:
+- a GenPhase workspace for small batches, [#71994](https://github.com/vllm-project/vllm/pull/71994)
+- startup tuning, [#73705](https://github.com/vllm-project/vllm/pull/73705)
+- shared scratch, [#73706](https://github.com/vllm-project/vllm/pull/73706)
+
+EPLB on SM107 is merged in vLLM with [#71844](https://github.com/vllm-project/vllm/pull/71844).
+
+SGLang has the matching changes open:
+
+- MegaMoE on Rubin, [#57345](https://github.com/sgl-project/sglang/pull/57345)
+- shared-expert fusion, [#59218](https://github.com/sgl-project/sglang/pull/59218)
+- startup tuning, [#57346](https://github.com/sgl-project/sglang/pull/57346)
+- shared scratch, [#57347](https://github.com/sgl-project/sglang/pull/57347)
+
+Limits:
 
 - GenPhase handles at most 1,024 tokens per rank. Larger batches use Standard.
 - A fused shared expert needs MXFP8 shared weights, a hidden size that is a multiple of 128, and the separate reduction launch.
